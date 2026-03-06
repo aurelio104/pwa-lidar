@@ -1,0 +1,135 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "SF Pro Display", "Inter", system-ui, -apple-system, sans-serif;
+  --color-primary: #06b6d4;
+  --color-primary-dark: #0891b2;
+  --color-primary-glow: rgba(6, 182, 212, 0.4);
+  --color-surface: #0a0a0f;
+  --color-surface-elevated: rgba(30, 41, 59, 0.5);
+  --color-border: rgba(255, 255, 255, 0.08);
+  --color-border-bright: rgba(255, 255, 255, 0.15);
+  --color-text-muted: rgba(255, 255, 255, 0.6);
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-sans);
+  background: var(--color-surface);
+  color: #ffffff;
+  overflow-x: hidden;
+  overscroll-behavior: none;
+}
+
+@supports (padding: env(safe-area-inset-bottom)) {
+  body {
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  }
+}
+
+.safe-area-pb {
+  padding-bottom: env(safe-area-inset-bottom, 0);
+}
+
+/* ===== LIQUID GLASS / iOS 26 ===== */
+.gradient-mesh {
+  background:
+    radial-gradient(ellipse 120% 80% at 50% -20%, rgba(6, 182, 212, 0.25) 0%, transparent 50%),
+    radial-gradient(ellipse 80% 60% at 90% 10%, rgba(99, 102, 241, 0.15) 0%, transparent 40%),
+    radial-gradient(ellipse 60% 80% at 10% 80%, rgba(6, 182, 212, 0.12) 0%, transparent 40%),
+    linear-gradient(180deg, #0a0a0f 0%, #0f1419 100%);
+}
+
+/* Glass effect - Liquid Glass principal */
+.glass {
+  background: rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.03) inset,
+    0 8px 32px -8px rgba(0, 0, 0, 0.4);
+}
+
+.glass-elevated {
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(32px) saturate(200%);
+  -webkit-backdrop-filter: blur(32px) saturate(200%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.05) inset,
+    0 16px 48px -16px rgba(0, 0, 0, 0.5),
+    0 0 80px -20px rgba(6, 182, 212, 0.08);
+}
+
+/* Botón glass con reflejo */
+.btn-glass {
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.03) inset,
+    0 4px 16px -4px rgba(0, 0, 0, 0.3);
+}
+
+.btn-glass:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.15);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.06) inset,
+    0 8px 24px -8px rgba(0, 0, 0, 0.4);
+}
+
+/* Icono con efecto 3D / espejo */
+.icon-glass {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.15) 0%,
+    rgba(255, 255, 255, 0.05) 50%,
+    rgba(0, 0, 0, 0.05) 100%
+  );
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  box-shadow:
+    0 2px 8px rgba(0, 0, 0, 0.2),
+    0 0 0 1px rgba(255, 255, 255, 0.05) inset;
+}
+
+/* Primary con glow */
+.btn-primary-glass {
+  background: linear-gradient(
+    135deg,
+    rgba(6, 182, 212, 0.9) 0%,
+    rgba(8, 145, 178, 0.95) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.1) inset,
+    0 4px 20px -4px rgba(6, 182, 212, 0.5),
+    0 0 40px -10px rgba(6, 182, 212, 0.3);
+}
+
+.btn-primary-glass:hover {
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.15) inset,
+    0 8px 28px -8px rgba(6, 182, 212, 0.6),
+    0 0 60px -15px rgba(6, 182, 212, 0.4);
+}
+
+/* Canvas 3D - dentro de contenedor con position relative */
+.canvas-3d {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  border-radius: 16px;
+}

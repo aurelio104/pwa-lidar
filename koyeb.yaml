@@ -1,0 +1,26 @@
+# Koyeb - Backend LiDAR (FastAPI)
+# Deploy: koyeb service create -f koyeb.yaml
+# O conectar repo en dashboard Koyeb
+
+name: lidar-backend
+services:
+  - name: api
+    image:
+      builder:
+        type: dockerfile
+        dockerfile_path: ./backend/Dockerfile
+    regions:
+      - fra  # Frankfurt - buena latencia EU
+    instance_type: free
+    scaling:
+      min: 0
+      max: 1
+    ports:
+      - port: 8000
+        protocol: http
+    health_checks:
+      - type: tcp
+        port: 8000
+      - type: http
+        port: 8000
+        path: /api/v1/health

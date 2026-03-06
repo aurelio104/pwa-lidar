@@ -1,0 +1,8 @@
+[project]
+name = "lidar-inference"
+version = "1.0.0"
+description = "Sistema LiDAR Inteligente - Backend de inferencia 100% propio"
+requires-python = ">=3.11"
+
+[tool.uv]
+dev-dependencies = []
