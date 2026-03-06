@@ -83,13 +83,13 @@ export default function CameraModule() {
         </div>
       </div>
 
-      {/* Área de vista */}
-      <div className="flex-1 relative min-h-0 rounded-2xl overflow-hidden bg-black/60">
+      {/* Área de vista - min-h asegura que el botón sea visible en móvil */}
+      <div className="flex-1 relative min-h-[280px] rounded-2xl overflow-hidden bg-black/60 flex items-center justify-center">
         {!isActive ? (
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
-            className="absolute inset-0 flex flex-col items-center justify-center gap-4 p-6"
+            className="flex flex-col items-center justify-center gap-4 p-6 w-full max-w-sm"
           >
             <div className="w-20 h-20 rounded-2xl icon-glass flex items-center justify-center">
               <Camera size={40} className="text-white/70" />
@@ -133,7 +133,7 @@ export default function CameraModule() {
             </button>
           </motion.div>
         ) : (
-          <>
+          <div className="absolute inset-0 w-full h-full">
             <video
               ref={videoRef}
               autoPlay
@@ -155,13 +155,13 @@ export default function CameraModule() {
               </div>
               {/* Aquí irá el mapa de profundidad / overlay cuando WebXR Depth esté conectado */}
             </div>
-          </>
+          </div>
         )}
       </div>
 
-      {/* Controles */}
+      {/* Controles - siempre visible para asegurar que hay botón */}
       <div className="flex-none p-4">
-        {isActive && (
+        {isActive ? (
           <button
             onClick={stopCamera}
             className="
@@ -172,6 +172,29 @@ export default function CameraModule() {
             "
           >
             Detener cámara
+          </button>
+        ) : (
+          <button
+            onClick={startCamera}
+            disabled={status === "unsupported" || isLoading || !navigator.mediaDevices?.getUserMedia}
+            className="
+              w-full flex items-center justify-center gap-2 py-3 px-6 rounded-2xl
+              btn-primary-glass text-white font-semibold
+              hover:scale-[1.02] active:scale-[0.98] transition-all
+              disabled:opacity-50 disabled:cursor-not-allowed
+            "
+          >
+            {isLoading ? (
+              <>
+                <span className="w-5 h-5 border-2 border-white/50 border-t-white rounded-full animate-spin" />
+                Conectando...
+              </>
+            ) : (
+              <>
+                <Camera size={20} />
+                Activar cámara
+              </>
+            )}
           </button>
         )}
       </div>

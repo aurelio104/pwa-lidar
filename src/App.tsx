@@ -34,7 +34,7 @@ export default function App() {
         </header>
       )}
 
-      <main className="flex-1 overflow-hidden min-h-0">
+      <main className="flex-1 overflow-hidden min-h-[200px]">
         <AnimatePresence mode="wait">
           {view === "home" && (
             <motion.div
