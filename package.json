@@ -14,6 +14,9 @@
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "deploy:vercel": "vercel --prod",
+    "deploy:koyeb": "export PATH=\"$HOME/.koyeb/bin:$PATH\" && koyeb service redeploy lidar-pwa-backend/lidar-pwa-backend",
+    "koyeb:logs": "export PATH=\"$HOME/.koyeb/bin:$PATH\" && koyeb service logs lidar-pwa-backend/lidar-pwa-backend",
+    "koyeb:status": "export PATH=\"$HOME/.koyeb/bin:$PATH\" && koyeb service get lidar-pwa-backend/lidar-pwa-backend",
     "ip": "ipconfig getifaddr en0 2>/dev/null || ipconfig getifaddr en1 2>/dev/null || echo localhost"
   },
   "dependencies": {
