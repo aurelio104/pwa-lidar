@@ -28,5 +28,28 @@ export const WIDGETS: Widget[] = [
     route: "camera",
     available: true,
   },
-  // Futuros widgets: "Mediciones", "Inventario", etc.
+  {
+    id: "gallery",
+    title: "Galería",
+    description: "Fotos, videos y modelos",
+    icon: "gallery",
+    route: "gallery",
+    available: true,
+  },
+  {
+    id: "upload",
+    title: "Subir 3D",
+    description: "GLB, GLTF, OBJ, PLY",
+    icon: "upload",
+    route: "upload",
+    available: true,
+  },
+  {
+    id: "ar",
+    title: "AR",
+    description: "Colocar objetos 3D",
+    icon: "ar",
+    route: "ar",
+    available: true,
+  },
 ];

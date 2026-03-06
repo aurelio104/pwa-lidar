@@ -115,4 +115,123 @@ export const api = {
     if (!res.ok) throw new Error("Error en segmentación 3D");
     return res.json();
   },
+
+  async removeBackground(
+    imageBlob: Blob,
+    background: "transparent" | "white" | "gradient" = "transparent"
+  ): Promise<{ success: boolean; image_base64: string; shape: [number, number] }> {
+    const form = new FormData();
+    form.append("file", imageBlob, "image.jpg");
+    form.append("background", background);
+    const res = await fetch(`${config.apiBase}/remove-background`, {
+      method: "POST",
+      body: form,
+    });
+    if (!res.ok) throw new Error("Error al eliminar fondo");
+    return res.json();
+  },
+
+  async imageTo3D(imageBlob: Blob): Promise<{
+    success: boolean;
+    mesh_base64?: string;
+    shape: [number, number];
+  }> {
+    const form = new FormData();
+    form.append("file", imageBlob, "image.jpg");
+    const res = await fetch(`${config.apiBase}/image-to-3d`, {
+      method: "POST",
+      body: form,
+    });
+    if (!res.ok) throw new Error("Error al generar 3D");
+    return res.json();
+  },
+
+  async segmentAuto(imageBlob: Blob): Promise<{
+    success: boolean;
+    objects: { id: number; bbox: number[]; confidence: number }[];
+    shape: [number, number];
+  }> {
+    const form = new FormData();
+    form.append("file", imageBlob, "image.jpg");
+    const res = await fetch(`${config.apiBase}/segment/auto`, {
+      method: "POST",
+      body: form,
+    });
+    if (!res.ok) throw new Error("Error en detección automática");
+    return res.json();
+  },
+
+  async measureDimensions(
+    imageBlob: Blob,
+    bbox: { x1: number; y1: number; x2: number; y2: number },
+    referenceCm: number = 10
+  ): Promise<{
+    success: boolean;
+    dimensions_cm: { width: number; height: number; depth: number };
+  }> {
+    const form = new FormData();
+    form.append("file", imageBlob, "image.jpg");
+    form.append("x1", String(bbox.x1));
+    form.append("y1", String(bbox.y1));
+    form.append("x2", String(bbox.x2));
+    form.append("y2", String(bbox.y2));
+    form.append("reference_cm", String(referenceCm));
+    const res = await fetch(`${config.apiBase}/measure/dimensions`, {
+      method: "POST",
+      body: form,
+    });
+    if (!res.ok) throw new Error("Error en medición");
+    return res.json();
+  },
+
+  async compareImages(before: Blob, after: Blob): Promise<{
+    success: boolean;
+    change_percent: number;
+    shape: [number, number];
+  }> {
+    const form = new FormData();
+    form.append("before", before, "before.jpg");
+    form.append("after", after, "after.jpg");
+    const res = await fetch(`${config.apiBase}/compare`, {
+      method: "POST",
+      body: form,
+    });
+    if (!res.ok) throw new Error("Error en comparación");
+    return res.json();
+  },
+
+  async generateVariants(
+    imageBlob: Blob,
+    style: "color" | "background" | "both" = "color",
+    numVariants: number = 3
+  ): Promise<{
+    success: boolean;
+    variants: { id: number; image_base64: string }[];
+  }> {
+    const form = new FormData();
+    form.append("file", imageBlob, "image.jpg");
+    form.append("style", style);
+    form.append("num_variants", String(numVariants));
+    const res = await fetch(`${config.apiBase}/variants/generate`, {
+      method: "POST",
+      body: form,
+    });
+    if (!res.ok) throw new Error("Error al generar variantes");
+    return res.json();
+  },
+
+  async detectDefects(imageBlob: Blob): Promise<{
+    success: boolean;
+    quality_score: number;
+    defects: { type: string; confidence: number; bbox?: number[] }[];
+  }> {
+    const form = new FormData();
+    form.append("file", imageBlob, "image.jpg");
+    const res = await fetch(`${config.apiBase}/detect-defects`, {
+      method: "POST",
+      body: form,
+    });
+    if (!res.ok) throw new Error("Error en detección");
+    return res.json();
+  },
 };

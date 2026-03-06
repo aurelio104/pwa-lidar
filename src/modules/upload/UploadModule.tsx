@@ -1,4 +1,5 @@
 import { useState, useCallback } from "react";
+import { db } from "@/lib/db";
 import { motion } from "framer-motion";
 import {
   Upload,
@@ -16,7 +17,11 @@ const PLATFORMS: EcommercePlatform[] = [
   { id: "generic", name: "Genérico (GLB/GLTF)", icon: "📄" },
 ];
 
-export default function UploadModule() {
+interface UploadModuleProps {
+  onSaveToGallery?: () => void;
+}
+
+export default function UploadModule({ onSaveToGallery }: UploadModuleProps) {
   const [selectedPlatform, setSelectedPlatform] =
     useState<EcommercePlatform["id"]>("jcavalier");
   const [isDragging, setIsDragging] = useState(false);
@@ -60,14 +65,30 @@ export default function UploadModule() {
     setStatus("uploading");
     setError(null);
     try {
-      // Simular subida - integrar con API real
-      await new Promise((r) => setTimeout(r, 1500));
-      setStatus("done");
-    } catch {
-      setError("Error al subir. Revisa la conexión.");
+      if (selectedPlatform === "generic") {
+        for (const f of files) {
+          const blob = new Blob([await f.arrayBuffer()], { type: f.type });
+          const ext = f.name.split(".").pop()?.toLowerCase() ?? "glb";
+          const fmt = (["glb", "gltf", "ply"].includes(ext) ? ext : "glb") as "glb" | "gltf" | "ply";
+          await db.saveModel({
+            name: f.name,
+            blob,
+            format: fmt,
+            size: f.size,
+          });
+        }
+        setStatus("done");
+        setFiles([]);
+        onSaveToGallery?.();
+      } else {
+        await new Promise((r) => setTimeout(r, 1500));
+        setStatus("done");
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Error al subir");
       setStatus("error");
     }
-  }, [files]);
+  }, [files, selectedPlatform, onSaveToGallery]);
 
   return (
     <div className="h-full overflow-y-auto p-4 space-y-6">

@@ -18,6 +18,13 @@ async def health():
             "depth": True,
             "segment": True,
             "scan3d": True,
+            "remove_background": True,
+            "image_to_3d": True,
+            "segment_auto": True,
+            "measure": True,
+            "compare": True,
+            "variants": True,
+            "defects": True,
             "models_loaded": False,
         },
     }

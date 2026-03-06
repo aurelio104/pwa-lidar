@@ -1,10 +1,13 @@
 import { motion } from "framer-motion";
-import { ScanLine, Camera } from "lucide-react";
+import { ScanLine, Camera, LayoutGrid, Upload, Box } from "lucide-react";
 import { WIDGETS } from "../types/widgets";
 
-const iconMap = {
+const iconMap: Record<string, typeof ScanLine> = {
   scan: ScanLine,
   camera: Camera,
+  gallery: LayoutGrid,
+  upload: Upload,
+  ar: Box,
 };
 
 interface HomeScreenProps {
