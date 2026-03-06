@@ -59,9 +59,9 @@ export default function CameraModule() {
   }, []);
 
   return (
-    <div className="h-full flex flex-col overflow-hidden">
+    <div className="h-full flex flex-col overflow-hidden relative" style={{ minHeight: "100vh" }}>
       {/* Header con estado LiDAR */}
-      <div className="flex-none px-4 py-2">
+      <div className="flex-none shrink-0 px-4 py-2">
         <div
           className={`
             flex items-center gap-2 px-3 py-2 rounded-xl text-sm glass
@@ -159,17 +159,14 @@ export default function CameraModule() {
         )}
       </div>
 
-      {/* Controles - siempre visible para asegurar que hay botón */}
-      <div className="flex-none p-4">
+      {/* Botón fijo abajo - siempre visible */}
+      <div
+        className="fixed bottom-0 left-0 right-0 p-4 pb-[max(1rem,env(safe-area-inset-bottom))] bg-[#0a0a0f]/95 backdrop-blur-lg border-t border-white/10 z-50"
+      >
         {isActive ? (
           <button
             onClick={stopCamera}
-            className="
-              w-full py-3 rounded-2xl glass
-              text-red-400 font-medium
-              hover:bg-red-500/20 border border-red-500/20
-              transition-all
-            "
+            className="w-full py-4 rounded-2xl bg-red-500/90 text-white font-semibold border-2 border-red-400/50 active:scale-[0.98]"
           >
             Detener cámara
           </button>
@@ -177,27 +174,24 @@ export default function CameraModule() {
           <button
             onClick={startCamera}
             disabled={status === "unsupported" || isLoading || !navigator.mediaDevices?.getUserMedia}
-            className="
-              w-full flex items-center justify-center gap-2 py-3 px-6 rounded-2xl
-              btn-primary-glass text-white font-semibold
-              hover:scale-[1.02] active:scale-[0.98] transition-all
-              disabled:opacity-50 disabled:cursor-not-allowed
-            "
+            className="w-full py-4 rounded-2xl flex items-center justify-center gap-2 bg-cyan-500 text-white font-semibold border-2 border-cyan-400/50 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {isLoading ? (
               <>
-                <span className="w-5 h-5 border-2 border-white/50 border-t-white rounded-full animate-spin" />
+                <span className="w-6 h-6 border-2 border-white/50 border-t-white rounded-full animate-spin" />
                 Conectando...
               </>
             ) : (
               <>
-                <Camera size={20} />
+                <Camera size={24} />
                 Activar cámara
               </>
             )}
           </button>
         )}
       </div>
+      {/* Espacio para el botón fijo */}
+      <div className="h-24 shrink-0" aria-hidden />
     </div>
   );
 }
