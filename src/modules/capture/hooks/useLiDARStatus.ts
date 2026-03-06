@@ -20,6 +20,10 @@ export function useLiDARStatus() {
 
     async function check() {
       try {
+        if (!navigator.mediaDevices?.getUserMedia) {
+          if (!cancelled) setStatus("unsupported");
+          return;
+        }
         // 1. Verificar soporte WebXR con depth
         const xrSupported = "xr" in navigator;
         if (xrSupported && navigator.xr) {

@@ -1,34 +1,62 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 import { motion } from "framer-motion";
-import { Camera, ScanLine } from "lucide-react";
+import { Camera, ScanLine, AlertCircle } from "lucide-react";
 import { useLiDARStatus } from "../capture/hooks/useLiDARStatus";
 
 export default function CameraModule() {
   const [isActive, setIsActive] = useState(false);
-  const [, setStream] = useState<MediaStream | null>(null);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const { status } = useLiDARStatus();
 
+  const startCamera = useCallback(async () => {
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setError("Tu navegador no soporta acceso a la cámara");
+      return;
+    }
+    setIsActive(true);
+    setIsLoading(true);
+    setError(null);
+
+    try {
+      let mediaStream: MediaStream;
+      try {
+        mediaStream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: "environment" },
+        });
+      } catch {
+        mediaStream = await navigator.mediaDevices.getUserMedia({ video: true });
+      }
+      streamRef.current = mediaStream;
+      if (videoRef.current) {
+        videoRef.current.srcObject = mediaStream;
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "No se pudo acceder a la cámara");
+      setIsActive(false);
+    } finally {
+      setIsLoading(false);
+    }
+  }, []);
+
+  const stopCamera = useCallback(() => {
+    streamRef.current?.getTracks().forEach((t) => t.stop());
+    streamRef.current = null;
+    if (videoRef.current) {
+      videoRef.current.srcObject = null;
+    }
+    setIsActive(false);
+    setError(null);
+  }, []);
+
   useEffect(() => {
-    if (!isActive) return;
-    let s: MediaStream | null = null;
-    navigator.mediaDevices
-      .getUserMedia({ video: { facingMode: "environment" } })
-      .then((mediaStream) => {
-        s = mediaStream;
-        setStream(mediaStream);
-        if (videoRef.current) {
-          videoRef.current.srcObject = mediaStream;
-        }
-      })
-      .catch(() => {
-        setIsActive(false);
-      });
     return () => {
-      s?.getTracks().forEach((t) => t.stop());
-      setStream(null);
+      streamRef.current?.getTracks().forEach((t) => t.stop());
+      streamRef.current = null;
     };
-  }, [isActive]);
+  }, []);
 
   return (
     <div className="h-full flex flex-col overflow-hidden">
@@ -75,9 +103,15 @@ export default function CameraModule() {
                 LiDAR
               </p>
             </div>
+            {error && (
+              <p className="text-sm text-red-400 flex items-center gap-2">
+                <AlertCircle size={16} />
+                {error}
+              </p>
+            )}
             <button
-              onClick={() => setIsActive(true)}
-              disabled={status === "unsupported"}
+              onClick={startCamera}
+              disabled={status === "unsupported" || isLoading || !navigator.mediaDevices?.getUserMedia}
               className="
                 flex items-center gap-2 px-6 py-3 rounded-2xl
                 btn-primary-glass text-white font-semibold
@@ -85,8 +119,17 @@ export default function CameraModule() {
                 disabled:opacity-50 disabled:cursor-not-allowed
               "
             >
-              <Camera size={20} />
-              Activar cámara
+              {isLoading ? (
+                <>
+                  <span className="w-5 h-5 border-2 border-white/50 border-t-white rounded-full animate-spin" />
+                  Conectando...
+                </>
+              ) : (
+                <>
+                  <Camera size={20} />
+                  Activar cámara
+                </>
+              )}
             </button>
           </motion.div>
         ) : (
@@ -120,7 +163,7 @@ export default function CameraModule() {
       <div className="flex-none p-4">
         {isActive && (
           <button
-            onClick={() => setIsActive(false)}
+            onClick={stopCamera}
             className="
               w-full py-3 rounded-2xl glass
               text-red-400 font-medium
